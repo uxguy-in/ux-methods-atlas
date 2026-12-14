@@ -452,8 +452,13 @@ export function percentAgreement(units) {
 
 // ── Added: saturation and coverage ──
 // One interview per line. Codes split on commas, semicolons or tabs; a line without them splits on spaces.
+// One list per line. If any line uses a comma, semicolon or tab, those are the only separators, so a line holding a
+// single multi-word code ("salted caramel", "only if needed") stays one code. Only when no line uses one are
+// codes split on spaces, for pasted lists of one-word codes.
 export function parseCodeLists(text) {
-  return text.split(/\r?\n/).filter((l) => l.trim()).map((line) => (/[\t,;]/.test(line) ? line.split(/[\t,;]/) : line.trim().split(/\s+/)).map((c) => c.trim()).filter(Boolean));
+  const lines = text.split(/\r?\n/).filter((l) => l.trim());
+  const sep = lines.some((l) => /[\t,;]/.test(l));
+  return lines.map((line) => (sep ? line.split(/[\t,;]/) : line.trim().split(/\s+/)).map((c) => c.trim()).filter(Boolean));
 }
 // Code accumulation, Good-Turing sample coverage 1 − f1/N, and a Chao1-type estimate of total codes in its
 // incidence form (Chao 1987; Chao2 with the (T − 1)/T small-sample factor), where f1 and f2 are codes seen in one and two interviews.
